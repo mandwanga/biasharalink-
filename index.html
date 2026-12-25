@@ -139,7 +139,6 @@
   const esc = s => String(s||"").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
   function ujumbe(txt, rangi){ $("msg").style.color=rangi; $("msg").textContent=txt; }
-
   function angaliaNet(){ $("offline").style.display=navigator.onLine?"none":"block"; }
   window.addEventListener("online",angaliaNet);
   window.addEventListener("offline",angaliaNet);
@@ -170,18 +169,18 @@
     const email=$("email").value.trim(), password=$("password").value;
     if(!email.includes("@") || password.length<6){ujumbe("Weka email sahihi na password ya herufi 6+.","red");return;}
     ujumbe("Inasajili...","#555");
-    const {data,error}=await sb.auth.signUp({email,password,options:{emailRedirectTo:"https://mandwanga.github.io/biasharalink-/"}});
-    if(error){ujumbe(error.message,"red");return;}
-    if(data.session){ mtumiaji=data.user; funguaDashboard(); }
+    const res=await sb.auth.signUp({email:email,password:password,options:{emailRedirectTo:"https://mandwanga.github.io/biasharalink-/"}});
+    if(res.error){ujumbe(res.error.message,"red");return;}
+    if(res.data.session){ mtumiaji=res.data.user; funguaDashboard(); }
     else ujumbe("Akaunti imeundwa. Angalia email yako uthibitishe, kisha ingia.","green");
   }
 
   async function ingia(){
     const email=$("email").value.trim(), password=$("password").value;
     ujumbe("Inaingia...","#555");
-    const {data,error}=await sb.auth.signInWithPassword({email,password});
-    if(error){ujumbe("Imeshindwa: "+error.message,"red");return;}
-    mtumiaji=data.user; funguaDashboard();
+    const res=await sb.auth.signInWithPassword({email:email,password:password});
+    if(res.error){ujumbe("Imeshindwa: "+res.error.message,"red");return;}
+    mtumiaji=res.data.user; funguaDashboard();
   }
 
   async function toka(){ await sb.auth.signOut(); location.reload(); }
@@ -195,14 +194,13 @@
   }
 
   async function pakiaData(){
-    const {data:biashara}=await sb.from("businesses").select("*");
-    biasharaYangu=(biashara||[]).find(b=>b.owner_id===mtumiaji.id)||null;
-    $("idadiWauzaji").textContent=(biashara||[]).length;
-    const {data:bidhaa,[STRIPPED] sb.from("products")
-      .select("*, businesses(name,whatsapp,location)")
-      .order("created_at",{ascending:false});
-    if(error){alert("Hitilafu kupakia bidhaa: "+error.message);return;}
-    bidhaaZote=bidhaa||[];
+    const resB=await sb.from("businesses").select("*");
+    const biashara=resB.data||[];
+    biasharaYangu=biashara.find(b=>b.owner_id===mtumiaji.id)||null;
+    $("idadiWauzaji").textContent=biashara.length;
+    const resP=await sb.from("products").select("*, businesses(name,whatsapp,location)").order("created_at",{ascending:false});
+    if(resP.error){alert("Hitilafu kupakia bidhaa: "+resP.error.message);return;}
+    bidhaaZote=resP.data||[];
     jazaProfile(); sasisha();
   }
 
@@ -253,13 +251,13 @@
     const description=$("maelezoBidhaa").value.trim();
     if(!name || !price){alert("Weka jina na bei.");return;}
     $("btnHifadhi").textContent="Inahifadhi mtandaoni...";
-    let error;
+    let res;
     if(haririId){
-      ({error}=await sb.from("products").update({name,price,description,image_url:pichaData}).eq("id",haririId));
+      res=await sb.from("products").update({name:name,price:price,description:description,image_url:pichaData}).eq("id",haririId);
     }else{
-      ({error}=await sb.from("products").insert({business_id:biasharaYangu.id,name,price,description,image_url:pichaData}));
+      res=await sb.from("products").insert({business_id:biasharaYangu.id,name:name,price:price,description:description,image_url:pichaData});
     }
-    if(error){alert("Imeshindwa: "+error.message);$("btnHifadhi").textContent="Hifadhi Bidhaa";return;}
+    if(res.error){alert("Imeshindwa: "+res.error.message);$("btnHifadhi").textContent="Hifadhi Bidhaa";return;}
     alert("Bidhaa imehifadhiwa mtandaoni ✅");
     haririId=null; pichaData="";
     await pakiaData(); onyesha("bidhaaPage");
@@ -268,8 +266,8 @@
   async function hifadhiProfile(){
     const row={owner_id:mtumiaji.id,name:$("jinaBiashara").value.trim(),whatsapp:$("simu").value.trim(),location:$("mahali").value.trim(),description:$("kuhusu").value.trim()};
     if(!row.name){alert("Weka jina la biashara.");return;}
-    const {error}=await sb.from("businesses").upsert(row,{onConflict:"owner_id"});
-    if(error){alert("Imeshindwa: "+error.message);return;}
+    const res=await sb.from("businesses").upsert(row,{onConflict:"owner_id"});
+    if(res.error){alert("Imeshindwa: "+res.error.message);return;}
     alert("Profile imehifadhiwa mtandaoni ✅");
     await pakiaData(); ficha();
   }
@@ -297,8 +295,8 @@
   async function futaBidhaa(id){
     const b=bidhaaZangu().find(x=>x.id===id);
     if(!confirm("Una uhakika unataka kufuta "+b.name+"?")) return;
-    const {error}=await sb.from("products").delete().eq("id",id);
-    if(error){alert("Imeshindwa: "+error.message);return;}
+    const res=await sb.from("products").delete().eq("id",id);
+    if(res.error){alert("Imeshindwa: "+res.error.message);return;}
     await pakiaData();
   }
 
@@ -335,8 +333,8 @@
       : "<p>Hakuna maagizo bado.</p>";
   }
 
-  sb.auth.getSession().then(({data})=>{
-    if(data.session){ mtumiaji=data.session.user; funguaDashboard(); }
+  sb.auth.getSession().then(function(res){
+    if(res.data.session){ mtumiaji=res.data.session.user; funguaDashboard(); }
   });
 </script>
 </body>
