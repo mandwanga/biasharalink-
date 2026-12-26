@@ -1,396 +1,266 @@
 <!DOCTYPE html>
-<html lang="sw">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<html lang="sw"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>BiasharaLink</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-  *{box-sizing:border-box;font-family:Arial,sans-serif}
-  body{margin:0;background:#f2f6f3;color:#222}
-  .center{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
-  .card{background:#fff;width:100%;max-width:400px;padding:32px 26px;border-radius:18px;box-shadow:0 10px 35px rgba(0,0,0,.12);text-align:center}
-  h1{color:#087f3f;margin:0 0 8px}
-  input,textarea{width:100%;padding:14px;margin:8px 0;border:1px solid #ccc;border-radius:10px;font-size:16px}
-  button{width:100%;padding:14px;border:0;border-radius:10px;background:#087f3f;color:#fff;font-size:16px;font-weight:bold;cursor:pointer;margin-top:8px}
-  #msg{min-height:22px;font-size:14px}
-  .link{background:none;color:#087f3f;font-size:14px}
-  #dashboard{display:none;min-height:100vh}
-  .layout{display:flex;min-height:100vh;width:100%}
-  .sidebar{width:260px;flex:0 0 260px;background:#065f2e;color:#fff;padding:24px 18px;display:flex;flex-direction:column;gap:10px;position:sticky;top:0;height:100vh}
-  .sidebar h2{margin:0 0 4px;font-size:28px}
-  .sidebar p{margin:0 0 18px;opacity:.85;word-break:break-all;font-size:14px}
-  .sidebar button{background:rgba(255,255,255,.12);color:#fff;text-align:left;margin:0}
-  .sidebar button:hover{background:rgba(255,255,255,.25)}
-  .sidebar .toka{margin-top:auto;background:#fff;color:#087f3f;text-align:center}
-  #adminBtn{display:none;background:#f9a825;color:#222}
-  main{flex:1;width:100%;max-width:none;margin:0;padding:28px}
-  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px}
-  .stat{background:#fff;padding:22px;border-radius:14px;box-shadow:0 4px 14px rgba(0,0,0,.07)}
-  .stat b{font-size:28px;color:#087f3f;display:block}
-  .page{display:none;background:#fff;padding:24px;border-radius:14px;margin-top:22px;box-shadow:0 4px 14px rgba(0,0,0,.07)}
-  .bidhaa{border:1px solid #ddd;border-radius:12px;padding:16px;margin:12px 0;word-break:break-word}
-  .bidhaa img{width:100%;max-height:260px;object-fit:cover;border-radius:10px}
-  .bidhaa b{color:#087f3f;font-size:19px}
-  .bei{font-size:18px;font-weight:bold}
-  .futa{background:#c62828}.hariri{background:#ef6c00}.nyuma{background:#666}
-  #preview{width:100%;max-height:220px;object-fit:cover;border-radius:10px;display:none}
-  #orodhaBidhaa,#orodhaDuka{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
-  #offline{display:none;position:fixed;bottom:0;left:0;right:0;background:#c62828;color:#fff;text-align:center;padding:12px;font-weight:bold;z-index:9999}
-  @media(max-width:800px){
-    .layout{flex-direction:column}
-    .sidebar{width:100%;flex:none;height:auto;position:static;display:grid;grid-template-columns:1fr 1fr;gap:8px}
-    .sidebar h2,.sidebar p{grid-column:1/-1}
-    .sidebar button{margin:0;font-size:14px;padding:12px 8px}
-    .sidebar .toka{margin-top:0}
-    main{padding:18px}
-    .stats{grid-template-columns:1fr 1fr}
-    .page{padding:16px}
-  }
-</style>
-</head>
-<body>
+*{box-sizing:border-box;font-family:Arial,sans-serif}body{margin:0;background:#f2f6f3;color:#222}
+.center{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.card{background:#fff;width:100%;max-width:400px;padding:32px 26px;border-radius:18px;box-shadow:0 10px 35px rgba(0,0,0,.12);text-align:center}
+h1{color:#087f3f}input,textarea,select{width:100%;padding:14px;margin:8px 0;border:1px solid #ccc;border-radius:10px;font-size:16px;background:#fff}
+button{width:100%;padding:14px;border:0;border-radius:10px;background:#087f3f;color:#fff;font-size:16px;font-weight:bold;margin-top:8px}
+.link{background:none;color:#087f3f}#dashboard{display:none}.layout{display:flex;min-height:100vh}
+.sidebar{width:260px;flex:0 0 260px;background:#065f2e;color:#fff;padding:24px 18px;display:flex;flex-direction:column;gap:10px;position:sticky;top:0;height:100vh;overflow:auto}
+.sidebar button{background:rgba(255,255,255,.12);text-align:left;margin:0}.sidebar .toka{margin-top:auto;background:#fff;color:#087f3f;text-align:center}
+#adminBtn{display:none;background:#f9a825;color:#222}main{flex:1;padding:28px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px}
+.stat{background:#fff;padding:22px;border-radius:14px}.stat b{font-size:28px;color:#087f3f;display:block}
+.page{display:none;background:#fff;padding:24px;border-radius:14px;margin-top:22px}
+.bidhaa{border:1px solid #ddd;border-radius:12px;padding:16px;margin:12px 0;word-break:break-word}
+.bidhaa img{width:100%;max-height:260px;object-fit:cover;border-radius:10px}.bidhaa b{color:#087f3f}
+.futa{background:#c62828}.hariri{background:#ef6c00}.nyuma{background:#666}.bluu{background:#1565c0}
+#preview{width:100%;max-height:220px;object-fit:cover;border-radius:10px;display:none}
+#orodhaBidhaa,#orodhaDuka{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+#offline{display:none;position:fixed;bottom:0;left:0;right:0;background:#c62828;color:#fff;text-align:center;padding:12px;z-index:9999}
+@media(max-width:800px){.layout{flex-direction:column}.sidebar{width:100%;height:auto;position:static;display:grid;grid-template-columns:1fr 1fr}
+.sidebar h2,.sidebar p{grid-column:1/-1}.sidebar button{font-size:14px;padding:12px 8px}main{padding:18px}.stats{grid-template-columns:1fr 1fr}}
+</style></head><body>
+<div id="offline">⚠️ Uko offline</div>
+<div class="center" id="loginPage"><div class="card">
+<h1>BiasharaLink</h1><p>Ingia au jisajili kwa email yako.</p>
+<input id="email" type="email" placeholder="Mfano: jina@gmail.com">
+<input id="password" type="password" placeholder="Password (herufi 6+)">
+<button onclick="ingia()">Ingia</button>
+<button class="link" onclick="jisajili()">Sina akaunti, nijisajili</button>
+<p id="msg"></p></div></div>
 
-<div id="offline">⚠️ Uko offline, hakuna internet</div>
+<div id="dashboard"><div class="layout">
+<aside class="sidebar"><h2>BiasharaLink</h2><p id="userEmail"></p>
+<button onclick="ficha()">🏠 Dashboard</button>
+<button onclick="anzishaWeka()">➕ Weka Bidhaa</button>
+<button onclick="onyesha('bidhaaPage')">📦 Bidhaa Zangu</button>
+<button onclick="onyesha('dukaPage')">🏪 Duka la Wateja</button>
+<button onclick="onyesha('odaPage')">🔴 Oda Live</button>
+<button onclick="onyesha('wafanyakaziPage')">👥 Wafanyakazi</button>
+<button onclick="onyesha('fedhaPage')">💰 Fedha na Calendar</button>
+<button onclick="onyesha('ripotiPage')">📝 Ripoti</button>
+<button onclick="onyesha('profilePage')">👤 Profile Yangu</button>
+<button id="adminBtn" onclick="onyesha('adminPage')">👑 Admin</button>
+<button onclick="ruhusuNotification()">🔔 Washa Notification</button>
+<button class="toka" onclick="toka()">Toka</button></aside>
 
-<div class="center" id="loginPage">
-  <div class="card">
-    <h1>BiasharaLink</h1>
-    <p>Ingia au jisajili kwa email yako.</p>
-    <input id="email" type="email" placeholder="Mfano: jina@gmail.com">
-    <input id="password" type="password" placeholder="Password (herufi 6 au zaidi)">
-    <button onclick="ingia()">Ingia</button>
-    <button class="link" onclick="jisajili()">Sina akaunti, nijisajili</button>
-    <p id="msg"></p>
-  </div>
-</div>
+<main><h3 id="karibu">Karibu 👋</h3><p id="cheoChangu"></p>
+<div class="stats">
+<div class="stat"><b id="idadiBidhaa">0</b>Bidhaa zangu</div>
+<div class="stat"><b id="idadiMaagizo">0</b>Oda mpya</div>
+<div class="stat"><b id="mauzo">TSh 0</b>Mauzo</div>
+<div class="stat"><b id="idadiWauzaji">0</b>Wauzaji</div></div>
 
-<div id="dashboard">
-  <div class="layout">
-    <aside class="sidebar">
-      <h2>BiasharaLink</h2>
-      <p id="userEmail"></p>
-      <button onclick="ficha()">🏠 Dashboard</button>
-      <button onclick="anzishaWeka()">➕ Weka Bidhaa</button>
-      <button onclick="onyesha('bidhaaPage')">📦 Bidhaa Zangu</button>
-      <button onclick="onyesha('dukaPage')">🏪 Duka la Wateja</button>
-      <button onclick="onyesha('maagizoPage')">🛒 Maagizo</button>
-      <button onclick="onyesha('profilePage')">👤 Profile Yangu</button>
-      <button id="adminBtn" onclick="onyesha('adminPage')">👑 Admin</button>
-      <button onclick="ruhusuNotification()">🔔 Washa Notification</button>
-      <button class="toka" onclick="toka()">Toka</button>
-    </aside>
+<div class="page" id="adminPage"><h3>👑 Admin</h3><p id="adminMuhtasari"></p>
+<button onclick="pakiaData()">🔄 Refresh</button><h3>🏪 Biashara Zote</h3><div id="orodhaAdminBiashara"></div>
+<h3>📦 Bidhaa Zote</h3><div id="orodhaAdminBidhaa"></div>
+<button class="nyuma" onclick="ficha()">Rudi Dashboard</button></div>
 
-    <main>
-      <h3 id="karibu">Karibu 👋</h3>
-      <div class="stats">
-        <div class="stat"><b id="idadiBidhaa">0</b>Bidhaa zangu</div>
-        <div class="stat"><b id="idadiMaagizo">0</b>Maagizo mapya</div>
-        <div class="stat"><b id="mauzo">TSh 0</b>Mauzo</div>
-        <div class="stat"><b id="idadiWauzaji">0</b>Wauzaji</div>
-      </div>
+<div class="page" id="wafanyakaziPage"><h3>👥 Wafanyakazi</h3>
+<p>Mfanyakazi kwanza ajisajili kwa email yake, kisha muingize hapa.</p>
+<input id="mfJina" placeholder="Jina la mfanyakazi"><input id="mfEmail" type="email" placeholder="Email aliyojisajilia">
+<input id="mfSimu" placeholder="Namba ya simu">
+<select id="mfCheo"><option value="muuzaji">Muuzaji</option><option value="store_manager">Store Manager</option><option value="mfanyakazi">Mfanyakazi</option></select>
+<input id="mfMshahara" type="number" placeholder="Mshahara kwa mwezi TSh">
+<button onclick="ongezaMfanyakazi()">➕ Sajili Mfanyakazi</button><div id="orodhaWafanyakazi"></div>
+<button class="nyuma" onclick="ficha()">Rudi Dashboard</button></div>
 
-      <div class="page" id="adminPage">
-        <h3>👑 Admin - Watu na Biashara Zao</h3>
-        <p id="adminMuhtasari"></p>
-        <button onclick="pakiaData()">🔄 Refresh</button>
-        <h3>🏪 Biashara Zote</h3>
-        <div id="orodhaAdminBiashara"></div>
-        <h3>📦 Bidhaa Zote</h3>
-        <div id="orodhaAdminBidhaa"></div>
-        <button class="nyuma" onclick="ficha()">Rudi Dashboard</button>
-      </div>
+<div class="page" id="fedhaPage"><h3>💰 Mauzo, Matumizi, Mishahara na Calendar</h3>
+<label><b>Chagua tarehe:</b></label><input id="tareheCalendar" type="date" onchange="sasishaFedha()">
+<p id="muhtasariFedha"></p><h3>🧾 Rekodi Mauzo</h3>
+<input id="saleJina" placeholder="Bidhaa iliyouzwa"><input id="saleIdadi" type="number" value="1">
+<input id="saleKiasi" type="number" placeholder="Kiasi TSh"><button onclick="ongezaMauzo()">Hifadhi Mauzo</button>
+<h3>💸 Rekodi Matumizi</h3><input id="expJina" placeholder="Matumizi, mfano: Usafiri">
+<input id="expKiasi" type="number" placeholder="Kiasi TSh"><input id="expMaelezo" placeholder="Maelezo">
+<button onclick="ongezaMatumizi()">Hifadhi Matumizi</button>
+<h3>💵 Lipa Mshahara</h3><select id="salaryMfanyakazi"></select>
+<input id="salaryKiasi" type="number" placeholder="Kiasi TSh"><input id="salaryMwezi" placeholder="Mwezi, mfano: Januari 2027">
+<button onclick="lipaMshahara()">Hifadhi Malipo</button>
+<h3>📅 Records za Tarehe</h3><div id="orodhaFedha"></div>
+<button class="nyuma" onclick="ficha()">Rudi Dashboard</button></div>
 
-      <div class="page" id="wekaPage">
-        <h3 id="kichwaWeka">➕ Weka Bidhaa Mpya</h3>
-        <input id="jinaBidhaa" placeholder="Jina la bidhaa, mfano: Viatu">
-        <input id="beiBidhaa" type="number" placeholder="Bei TSh, mfano: 25000">
-        <textarea id="maelezoBidhaa" placeholder="Maelezo ya bidhaa"></textarea>
-        <p><b>Picha ya bidhaa:</b></p>
-        <input id="pichaBidhaa" type="file" accept="image/*" onchange="somaPicha(event)">
-        <img id="preview">
-        <button id="btnHifadhi" onclick="hifadhiBidhaa()">Hifadhi Bidhaa</button>
-        <button class="nyuma" onclick="ficha()">Rudi Dashboard</button>
-      </div>
+<div class="page" id="ripotiPage"><h3>📝 Ripoti</h3>
+<select id="ripotiKwa"><option value="mmiliki">Kwa Mmiliki/Mkurugenzi</option><option value="store_manager">Kwa Store Manager</option><option value="muuzaji">Kwa Muuzaji</option><option value="wote">Kwa Wote</option></select>
+<input id="ripotiKichwa" placeholder="Kichwa cha ripoti"><textarea id="ripotiUjumbe" placeholder="Andika ripoti"></textarea>
+<button onclick="tumaRipoti()">📤 Tuma Ripoti</button><div id="orodhaRipoti"></div>
+<button class="nyuma" onclick="ficha()">Rudi Dashboard</button></div>
 
-      <div class="page" id="bidhaaPage">
-        <h3>📦 Bidhaa Zangu</h3>
-        <div id="orodhaBidhaa"></div>
-        <button class="nyuma" onclick="ficha()">Rudi Dashboard</button>
-      </div>
+<div class="page" id="odaPage"><h3>🔴 Oda Live</h3><div id="orodhaOda"></div>
+<button class="nyuma" onclick="ficha()">Rudi Dashboard</button></div>
 
-      <div class="page" id="profilePage">
-        <h3>👤 Profile ya Muuzaji</h3>
-        <input id="jinaBiashara" placeholder="Jina la biashara">
-        <input id="simu" placeholder="Namba ya WhatsApp, mfano: 2557XXXXXXXX">
-        <input id="mahali" placeholder="Mahali, mfano: Vwawa, Mbeya">
-        <textarea id="kuhusu" placeholder="Kuhusu biashara yako"></textarea>
-        <button onclick="hifadhiProfile()">Hifadhi Profile</button>
-        <button class="nyuma" onclick="ficha()">Rudi Dashboard</button>
-      </div>
+<div class="page" id="wekaPage"><h3 id="kichwaWeka">➕ Weka Bidhaa</h3>
+<input id="jinaBidhaa" placeholder="Jina la bidhaa"><input id="beiBidhaa" type="number" placeholder="Bei TSh">
+<textarea id="maelezoBidhaa" placeholder="Maelezo"></textarea>
+<input id="pichaBidhaa" type="file" accept="image/*" onchange="somaPicha(event)"><img id="preview">
+<button id="btnHifadhi" onclick="hifadhiBidhaa()">Hifadhi Bidhaa</button>
+<button class="nyuma" onclick="ficha()">Rudi Dashboard</button></div>
 
-      <div class="page" id="dukaPage">
-        <h3>🏪 Duka la Wateja</h3>
-        <div id="orodhaDuka"></div>
-        <button class="nyuma" onclick="ficha()">Rudi Dashboard</button>
-      </div>
+<div class="page" id="bidhaaPage"><h3>📦 Bidhaa Zangu</h3><div id="orodhaBidhaa"></div>
+<button class="nyuma" onclick="ficha()">Rudi Dashboard</button></div>
 
-      <div class="page" id="maagizoPage">
-        <h3>🛒 Maagizo</h3>
-        <div id="orodhaMaagizo"></div>
-        <button class="futa" onclick="futaMaagizo()">Futa Maagizo Yote</button>
-        <button class="nyuma" onclick="ficha()">Rudi Dashboard</button>
-      </div>
-    </main>
-  </div>
-</div>
+<div class="page" id="profilePage"><h3>👤 Profile ya Biashara</h3>
+<input id="jinaBiashara" placeholder="Jina la biashara"><input id="simu" placeholder="WhatsApp, mfano: 2557XXXXXXXX">
+<input id="mahali" placeholder="Mahali"><textarea id="kuhusu" placeholder="Kuhusu biashara"></textarea>
+<button onclick="hifadhiProfile()">Hifadhi Profile</button>
+<button class="nyuma" onclick="ficha()">Rudi Dashboard</button></div>
+
+<div class="page" id="dukaPage"><h3>🏪 Duka la Wateja</h3><div id="orodhaDuka"></div>
+<button class="nyuma" onclick="ficha()">Rudi Dashboard</button></div>
+</main></div></div>
 
 <script>
-  const sb = supabase.createClient(
-    "https://ugswxkmiddlnwzqbsgxr.supabase.co",
-    "sb_publishable_n4_hKAKzNib1bwpyi3e6TA_LFnMXzDn"
-  );
-  const ADMIN_EMAIL="mandwangabusinesshub@gmail.com";
-  let mtumiaji=null, biasharaYangu=null, biasharaZote=[], bidhaaZote=[], pichaData="", haririId=null;
-  let maagizo = JSON.parse(localStorage.getItem("maagizo") || "[]");
-  const $ = id => document.getElementById(id);
-  const esc = s => String(s||"").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-
-  function ujumbe(txt, rangi){ $("msg").style.color=rangi; $("msg").textContent=txt; }
-  function angaliaNet(){ $("offline").style.display=navigator.onLine?"none":"block"; }
-  window.addEventListener("online",angaliaNet);
-  window.addEventListener("offline",angaliaNet);
-  angaliaNet();
-
-  async function ruhusuNotification(){
-    if(!("Notification" in window)){alert("Browser hii haina notification.");return;}
-    const ruhusa=await Notification.requestPermission();
-    alert(ruhusa==="granted" ? "Notification imewashwa ✅" : "Notification haijaruhusiwa.");
-  }
-
-  function arifa(kichwa,ujumbe){
-    if("Notification" in window && Notification.permission==="granted"){
-      new Notification(kichwa,{body:ujumbe});
-    }else alert(kichwa+"\n"+ujumbe);
-  }
-
-  sb.channel("bidhaa-mpya")
-    .on("postgres_changes",{event:"INSERT",schema:"public",table:"products"},payload=>{
-      arifa("📦 Bidhaa mpya BiasharaLink",payload.new.name+" - TSh "+Number(payload.new.price).toLocaleString());
-      if(mtumiaji) pakiaData();
-    })
-    .subscribe();
-
-  if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
-
-  async function jisajili(){
-    const email=$("email").value.trim(), password=$("password").value;
-    if(!email.includes("@") || password.length<6){ujumbe("Weka email sahihi na password ya herufi 6+.","red");return;}
-    ujumbe("Inasajili...","#555");
-    const res=await sb.auth.signUp({email:email,password:password,options:{emailRedirectTo:"https://mandwanga.github.io/biasharalink-/"}});
-    if(res.error){ujumbe(res.error.message,"red");return;}
-    if(res.data.session){ mtumiaji=res.data.user; funguaDashboard(); }
-    else ujumbe("Akaunti imeundwa. Angalia email yako uthibitishe, kisha ingia.","green");
-  }
-
-  async function ingia(){
-    const email=$("email").value.trim(), password=$("password").value;
-    ujumbe("Inaingia...","#555");
-    const res=await sb.auth.signInWithPassword({email:email,password:password});
-    if(res.error){ujumbe("Imeshindwa: "+res.error.message,"red");return;}
-    mtumiaji=res.data.user; funguaDashboard();
-  }
-
-  async function toka(){ await sb.auth.signOut(); location.reload(); }
-
-  async function funguaDashboard(){
-    $("loginPage").style.display="none";
-    $("dashboard").style.display="block";
-    $("userEmail").textContent=mtumiaji.email;
-    $("adminBtn").style.display = mtumiaji.email===ADMIN_EMAIL ? "block" : "none";
-    await pakiaData();
-    if(!biasharaYangu){ onyesha("profilePage"); alert("Karibu! Kwanza jaza Profile ya biashara yako."); }
-  }
-
-  async function pakiaData(){
-    const resB=await sb.from("businesses").select("*").order("created_at",{ascending:false});
-    biasharaZote=resB.data||[];
-    biasharaYangu=biasharaZote.find(b=>b.owner_id===mtumiaji.id)||null;
-    $("idadiWauzaji").textContent=biasharaZote.length;
-    const resP=await sb.from("products").select("*, businesses(name,whatsapp,location)").order("created_at",{ascending:false});
-    if(resP.error){alert("Hitilafu kupakia bidhaa: "+resP.error.message);return;}
-    bidhaaZote=resP.data||[];
-    jazaProfile(); sasisha();
-  }
-
-  function bidhaaZangu(){ return biasharaYangu ? bidhaaZote.filter(b=>b.business_id===biasharaYangu.id) : []; }
-  function onyesha(id){ ficha(); $(id).style.display="block"; sasisha(); }
-  function ficha(){document.querySelectorAll(".page").forEach(p=>p.style.display="none");}
-
-  function sasishaAdmin(){
-    if(!mtumiaji || mtumiaji.email!==ADMIN_EMAIL) return;
-    $("adminMuhtasari").textContent="Biashara: "+biasharaZote.length+" | Bidhaa: "+bidhaaZote.length;
-    $("orodhaAdminBiashara").innerHTML=biasharaZote.length ? biasharaZote.map(b=>{
-      const idadi=bidhaaZote.filter(p=>p.business_id===b.id).length;
-      return `<div class="bidhaa">
-        <p><b>🏪 ${esc(b.name)}</b></p>
-        <p>📍 ${esc(b.location||"Hajaweka mahali")}</p>
-        <p>📱 ${esc(b.whatsapp||"Hajaweka namba")}</p>
-        <p>${esc(b.description||"")}</p>
-        <p>📦 Bidhaa: ${idadi}</p>
-        <p><small>Owner ID: ${esc(b.owner_id)}</small></p>
-        ${b.whatsapp?`<button onclick="window.open('https://wa.me/${esc(b.whatsapp)}','_blank')">💬 WhatsApp</button>`:""}
-      </div>`;
-    }).join("") : "<p>Hakuna biashara bado.</p>";
-
-    $("orodhaAdminBidhaa").innerHTML=bidhaaZote.length ? bidhaaZote.map(b=>`
-      <div class="bidhaa">
-        ${b.image_url?`<img src="${b.image_url}">`:""}
-        <p><b>${esc(b.name)}</b></p>
-        <p class="bei">TSh ${Number(b.price).toLocaleString()}</p>
-        <p>🏪 ${esc(b.businesses?b.businesses.name:"Biashara haijulikani")}</p>
-        <p>${esc(b.description||"")}</p>
-        <button class="futa" onclick="futaBidhaaAdmin('${b.id}')">🗑️ Futa Bidhaa</button>
-      </div>`).join("") : "<p>Hakuna bidhaa bado.</p>";
-  }
-
-  async function futaBidhaaAdmin(id){
-    if(mtumiaji.email!==ADMIN_EMAIL) return;
-    if(!confirm("Admin, una uhakika unataka kufuta bidhaa hii?")) return;
-    const res=await sb.from("products").delete().eq("id",id);
-    if(res.error){alert("Imeshindwa: "+res.error.message);return;}
-    await pakiaData(); onyesha("adminPage");
-  }
-
-  function anzishaWeka(){
-    if(!biasharaYangu){onyesha("profilePage");alert("Kwanza hifadhi Profile.");return;}
-    haririId=null; pichaData="";
-    $("kichwaWeka").textContent="➕ Weka Bidhaa Mpya";
-    $("btnHifadhi").textContent="Hifadhi Bidhaa";
-    $("jinaBidhaa").value=""; $("beiBidhaa").value="";
-    $("maelezoBidhaa").value=""; $("pichaBidhaa").value="";
-    $("preview").style.display="none";
-    onyesha("wekaPage");
-  }
-
-  function haririBidhaa(id){
-    const b=bidhaaZangu().find(x=>x.id===id); if(!b) return;
-    haririId=id; pichaData=b.image_url||"";
-    $("kichwaWeka").textContent="✏️ Hariri Bidhaa";
-    $("btnHifadhi").textContent="Hifadhi Mabadiliko";
-    $("jinaBidhaa").value=b.name; $("beiBidhaa").value=b.price;
-    $("maelezoBidhaa").value=b.description||""; $("pichaBidhaa").value="";
-    if(pichaData){$("preview").src=pichaData;$("preview").style.display="block";}
-    else $("preview").style.display="none";
-    onyesha("wekaPage");
-  }
-
-  function somaPicha(event){
-    const file=event.target.files[0]; if(!file) return;
-    const img=new Image();
-    img.onload=()=>{
-      const canvas=document.createElement("canvas");
-      const uwiano=Math.min(1, 800/img.width);
-      canvas.width=img.width*uwiano; canvas.height=img.height*uwiano;
-      canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);
-      pichaData=canvas.toDataURL("image/jpeg",0.7);
-      $("preview").src=pichaData; $("preview").style.display="block";
-    };
-    img.src=URL.createObjectURL(file);
-  }
-
-  async function hifadhiBidhaa(){
-    const name=$("jinaBidhaa").value.trim();
-    const price=Number($("beiBidhaa").value);
-    const description=$("maelezoBidhaa").value.trim();
-    if(!name || !price){alert("Weka jina na bei.");return;}
-    $("btnHifadhi").textContent="Inahifadhi mtandaoni...";
-    let res;
-    if(haririId){
-      res=await sb.from("products").update({name:name,price:price,description:description,image_url:pichaData}).eq("id",haririId);
-    }else{
-      res=await sb.from("products").insert({business_id:biasharaYangu.id,name:name,price:price,description:description,image_url:pichaData});
-    }
-    if(res.error){alert("Imeshindwa: "+res.error.message);$("btnHifadhi").textContent="Hifadhi Bidhaa";return;}
-    alert("Bidhaa imehifadhiwa mtandaoni ✅");
-    haririId=null; pichaData="";
-    await pakiaData(); onyesha("bidhaaPage");
-  }
-
-  async function hifadhiProfile(){
-    const row={owner_id:mtumiaji.id,name:$("jinaBiashara").value.trim(),whatsapp:$("simu").value.trim(),location:$("mahali").value.trim(),description:$("kuhusu").value.trim()};
-    if(!row.name){alert("Weka jina la biashara.");return;}
-    const res=await sb.from("businesses").upsert(row,{onConflict:"owner_id"});
-    if(res.error){alert("Imeshindwa: "+res.error.message);return;}
-    alert("Profile imehifadhiwa mtandaoni ✅");
-    await pakiaData(); ficha();
-  }
-
-  function jazaProfile(){
-    if(!biasharaYangu) return;
-    $("jinaBiashara").value=biasharaYangu.name||"";
-    $("simu").value=biasharaYangu.whatsapp||"";
-    $("mahali").value=biasharaYangu.location||"";
-    $("kuhusu").value=biasharaYangu.description||"";
-  }
-
-  function agiza(id){
-    const b=bidhaaZote.find(x=>x.id===id); if(!b) return;
-    maagizo.push({jina:b.name,bei:b.price,muda:new Date().toLocaleString()});
-    localStorage.setItem("maagizo",JSON.stringify(maagizo));
-    sasisha();
-    const simu=b.businesses && b.businesses.whatsapp;
-    if(simu){
-      const uj=encodeURIComponent("Habari, naagiza "+b.name+" ya TSh "+Number(b.price).toLocaleString()+" kutoka BiasharaLink.");
-      window.open("https://wa.me/"+simu+"?text="+uj,"_blank");
-    }else alert("Muuzaji hajaweka namba ya WhatsApp.");
-  }
-
-  async function futaBidhaa(id){
-    const b=bidhaaZangu().find(x=>x.id===id);
-    if(!confirm("Una uhakika unataka kufuta "+b.name+"?")) return;
-    const res=await sb.from("products").delete().eq("id",id);
-    if(res.error){alert("Imeshindwa: "+res.error.message);return;}
-    await pakiaData();
-  }
-
-  function futaMaagizo(){
-    if(!confirm("Una uhakika unataka kufuta maagizo yote?")) return;
-    maagizo=[]; localStorage.removeItem("maagizo"); sasisha();
-    alert("Maagizo yamefutwa, sasa ni sifuri ✅");
-  }
-
-  function kadi(b, zangu){
-    return `<div class="bidhaa">
-      ${b.image_url?`<img src="${b.image_url}">`:""}
-      <p><b>${esc(b.name)}</b></p>
-      <p class="bei">TSh ${Number(b.price).toLocaleString()}</p>
-      <p>${esc(b.description)}</p>
-      ${zangu
-        ? `<button class="hariri" onclick="haririBidhaa('${b.id}')">✏️ Hariri</button>
-           <button class="futa" onclick="futaBidhaa('${b.id}')">Futa</button>`
-        : `<p>🏪 ${esc(b.businesses?b.businesses.name:"")} ${b.businesses&&b.businesses.location?"• "+esc(b.businesses.location):""}</p>
-           <button onclick="agiza('${b.id}')">🛒 Agiza kwa WhatsApp</button>`}
-    </div>`;
-  }
-
-  function sasisha(){
-    const zangu=bidhaaZangu();
-    $("idadiBidhaa").textContent=zangu.length;
-    $("idadiMaagizo").textContent=maagizo.length;
-    $("mauzo").textContent="TSh "+maagizo.reduce((s,a)=>s+Number(a.bei),0).toLocaleString();
-    if(biasharaYangu) $("karibu").textContent="Karibu, "+biasharaYangu.name+" 👋";
-    $("orodhaBidhaa").innerHTML=zangu.length?zangu.map(b=>kadi(b,true)).join(""):"<p>Huna bidhaa bado.</p>";
-    $("orodhaDuka").innerHTML=bidhaaZote.length?bidhaaZote.map(b=>kadi(b,false)).join(""):"<p>Hakuna bidhaa dukani bado.</p>";
-    $("orodhaMaagizo").innerHTML=maagizo.length
-      ? maagizo.map(a=>`<div class="bidhaa"><b>${esc(a.jina)}</b><p>TSh ${Number(a.bei).toLocaleString()}</p><p>${a.muda}</p></div>`).join("")
-      : "<p>Hakuna maagizo bado.</p>";
-    sasishaAdmin();
-  }
-
-  sb.auth.getSession().then(function(res){
-    if(res.data.session){ mtumiaji=res.data.session.user; funguaDashboard(); }
-  });
-</script>
-</body>
-</html>
+const sb=supabase.createClient("https://ugswxkmiddlnwzqbsgxr.supabase.co","sb_publishable_n4_hKAKzNib1bwpyi3e6TA_LFnMXzDn");
+const ADMIN_EMAIL="mandwangabusinesshub@gmail.com";
+let mtumiaji=null,biasharaYangu=null,biasharaZote=[],bidhaaZote=[],wafanyakazi=[],matumizi=[],mishahara=[],mauzoYote=[],odaZote=[],ripotiZote=[];
+let cheoChangu="",pichaData="",haririId=null;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pesa=n=>"TSh "+Number(n||0).toLocaleString();
+function ujumbe(t,r){$("msg").style.color=r;$("msg").textContent=t}
+function angaliaNet(){$("offline").style.display=navigator.onLine?"none":"block"}
+addEventListener("online",angaliaNet);addEventListener("offline",angaliaNet);angaliaNet();
+async function ruhusuNotification(){if(!("Notification" in window))return alert("Browser haina notification");
+const r=await Notification.requestPermission();alert(r==="granted"?"Notification imewashwa ✅":"Haijaruhusiwa")}
+function arifa(k,u){if("Notification" in window&&Notification.permission==="granted")new Notification(k,{body:u});else alert(k+"\n"+u)}
+sb.channel("live-biasharalink")
+.on("postgres_changes",{event:"INSERT",schema:"public",table:"products"},p=>{arifa("📦 Bidhaa mpya",p.new.name);if(mtumiaji)pakiaData()})
+.on("postgres_changes",{event:"*",schema:"public",table:"orders"},p=>{if(p.eventType==="INSERT")arifa("🔴 Oda mpya",p.new.product_name||"Bidhaa");if(mtumiaji)pakiaData()}).subscribe();
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+async function jisajili(){const email=$("email").value.trim(),password=$("password").value;
+if(!email.includes("@")||password.length<6)return ujumbe("Email sahihi na password 6+.","red");
+const r=await sb.auth.signUp({email,password,options:{emailRedirectTo:"https://mandwanga.github.io/biasharalink-/"}});
+if(r.error)return ujumbe(r.error.message,"red");
+if(r.data.session){mtumiaji=r.data.user;funguaDashboard()}else ujumbe("Angalia email uthibitishe.","green")}
+async function ingia(){const r=await sb.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});
+if(r.error)return ujumbe(r.error.message,"red");mtumiaji=r.data.user;funguaDashboard()}
+async function toka(){await sb.auth.signOut();location.reload()}
+async function funguaDashboard(){$("loginPage").style.display="none";$("dashboard").style.display="block";
+$("userEmail").textContent=mtumiaji.email;$("adminBtn").style.display=mtumiaji.email===ADMIN_EMAIL?"block":"none";
+$("tareheCalendar").value=new Date().toISOString().slice(0,10);await pakiaData();
+if(!biasharaYangu){onyesha("profilePage");alert("Jaza Profile, au mwambie mmiliki akuingize kama mfanyakazi.")}}
+async function pakiaData(){
+biasharaZote=(await sb.from("businesses").select("*").order("created_at",{ascending:false})).data||[];
+biasharaYangu=biasharaZote.find(b=>b.owner_id===mtumiaji.id)||null;cheoChangu=biasharaYangu?"mmiliki":"";
+if(!biasharaYangu){const mf=((await sb.from("employees").select("*").eq("email",mtumiaji.email)).data||[])[0];
+if(mf){biasharaYangu=biasharaZote.find(b=>b.id===mf.business_id)||null;cheoChangu=mf.role}}
+$("idadiWauzaji").textContent=biasharaZote.length;
+const rp=await sb.from("products").select("*, businesses(name,whatsapp,location)").order("created_at",{ascending:false});
+if(rp.error)return alert(rp.error.message);bidhaaZote=rp.data||[];
+wafanyakazi=[];matumizi=[];mishahara=[];mauzoYote=[];odaZote=[];ripotiZote=[];
+if(biasharaYangu){const bid=biasharaYangu.id;const [a,b,c,d,e,f]=await Promise.all([
+sb.from("employees").select("*").eq("business_id",bid),sb.from("expenses").select("*").eq("business_id",bid),
+sb.from("salary_payments").select("*").eq("business_id",bid),sb.from("sales").select("*").eq("business_id",bid),
+sb.from("orders").select("*").eq("business_id",bid).order("created_at",{ascending:false}),
+sb.from("reports").select("*").eq("business_id",bid).order("created_at",{ascending:false})]);
+wafanyakazi=a.data||[];matumizi=b.data||[];mishahara=c.data||[];mauzoYote=d.data||[];odaZote=e.data||[];ripotiZote=f.data||[]}
+jazaProfile();sasisha()}
+function bidhaaZangu(){return biasharaYangu?bidhaaZote.filter(b=>b.business_id===biasharaYangu.id):[]}
+function onyesha(id){ficha();$(id).style.display="block";sasisha()}
+function ficha(){document.querySelectorAll(".page").forEach(p=>p.style.display="none")}
+function hakikishaBiashara(){if(!biasharaYangu){alert("Hifadhi Profile kwanza");onyesha("profilePage");return false}return true}
+async function ongezaMfanyakazi(){if(!hakikishaBiashara())return;
+const row={business_id:biasharaYangu.id,name:$("mfJina").value.trim(),email:$("mfEmail").value.trim().toLowerCase(),phone:$("mfSimu").value.trim(),role:$("mfCheo").value,salary:Number($("mfMshahara").value||0)};
+if(!row.name||!row.email)return alert("Weka jina na email");
+const r=await sb.from("employees").upsert(row,{onConflict:"business_id,email"});if(r.error)return alert(r.error.message);
+alert("Mfanyakazi amesajiliwa ✅");await pakiaData();onyesha("wafanyakaziPage")}
+async function futaMfanyakazi(id){if(!confirm("Umfute?"))return;await sb.from("employees").delete().eq("id",id);await pakiaData();onyesha("wafanyakaziPage")}
+async function ongezaMauzo(){if(!hakikishaBiashara())return;
+const row={business_id:biasharaYangu.id,product_name:$("saleJina").value.trim(),quantity:Number($("saleIdadi").value||1),amount:Number($("saleKiasi").value),seller_email:mtumiaji.email,sale_date:$("tareheCalendar").value};
+if(!row.product_name||!row.amount)return alert("Weka bidhaa na kiasi");
+const r=await sb.from("sales").insert(row);if(r.error)return alert(r.error.message);alert("Mauzo ✅");await pakiaData();onyesha("fedhaPage")}
+async function ongezaMatumizi(){if(!hakikishaBiashara())return;
+const row={business_id:biasharaYangu.id,title:$("expJina").value.trim(),amount:Number($("expKiasi").value),note:$("expMaelezo").value.trim(),expense_date:$("tareheCalendar").value,created_by:mtumiaji.email};
+if(!row.title||!row.amount)return alert("Weka matumizi na kiasi");
+const r=await sb.from("expenses").insert(row);if(r.error)return alert(r.error.message);alert("Matumizi ✅");await pakiaData();onyesha("fedhaPage")}
+async function lipaMshahara(){if(!hakikishaBiashara())return;
+const row={business_id:biasharaYangu.id,employee_id:$("salaryMfanyakazi").value,amount:Number($("salaryKiasi").value),month:$("salaryMwezi").value.trim(),paid_date:$("tareheCalendar").value};
+if(!row.employee_id||!row.amount)return alert("Chagua mfanyakazi na kiasi");
+const r=await sb.from("salary_payments").insert(row);if(r.error)return alert(r.error.message);alert("Mshahara ✅");await pakiaData();onyesha("fedhaPage")}
+async function tumaRipoti(){if(!hakikishaBiashara())return;
+const row={business_id:biasharaYangu.id,from_email:mtumiaji.email,to_role:$("ripotiKwa").value,title:$("ripotiKichwa").value.trim(),message:$("ripotiUjumbe").value.trim()};
+if(!row.title||!row.message)return alert("Weka ripoti");
+const r=await sb.from("reports").insert(row);if(r.error)return alert(r.error.message);alert("Ripoti ✅");await pakiaData();onyesha("ripotiPage")}
+async function badiliOda(id,status){const sahihi=prompt("Andika jina lako kama sahihi:");if(!sahihi)return;
+let row={status,seller_email:mtumiaji.email,seller_signature:sahihi};if(cheoChangu==="mmiliki")row.director_signature=sahihi;
+const r=await sb.from("orders").update(row).eq("id",id);if(r.error)return alert(r.error.message);
+alert("Oda: "+status+" ✅");await pakiaData();onyesha("odaPage")}
+function pakuaRisiti(id){const o=odaZote.find(x=>x.id===id);if(!o)return;
+const c=document.createElement("canvas");c.width=800;c.height=1050;const x=c.getContext("2d");
+x.fillStyle="#fff";x.fillRect(0,0,800,1050);x.fillStyle="#087f3f";x.fillRect(0,0,800,130);
+x.fillStyle="#fff";x.font="bold 44px Arial";x.fillText("BiasharaLink",40,65);x.font="28px Arial";x.fillText("RISITI YA ODA",40,105);
+x.fillStyle="#222";x.font="30px Arial";
+["Biashara: "+(biasharaYangu?biasharaYangu.name:""),"Bidhaa: "+(o.product_name||""),"Kiasi: "+pesa(o.amount),
+"Mteja: "+(o.customer_name||""),"Simu: "+(o.customer_phone||""),"Hali: "+(o.status||""),
+"Tarehe: "+new Date(o.created_at).toLocaleString(),"","Sahihi ya Muuzaji:",o.seller_signature||"....................",
+"","Sahihi ya Mkurugenzi:",o.director_signature||"...................."].forEach((m,i)=>x.fillText(m,40,200+i*55));
+const a=document.createElement("a");a.download="risiti-biasharalink.png";a.href=c.toDataURL("image/png");a.click()}
+function sasishaAdmin(){if(mtumiaji.email!==ADMIN_EMAIL)return;
+$("adminMuhtasari").textContent="Biashara: "+biasharaZote.length+" | Bidhaa: "+bidhaaZote.length;
+$("orodhaAdminBiashara").innerHTML=biasharaZote.map(b=>`<div class="bidhaa"><b>🏪 ${esc(b.name)}</b><p>📍 ${esc(b.location)}</p><p>📱 ${esc(b.whatsapp)}</p><p>📦 ${bidhaaZote.filter(p=>p.business_id===b.id).length}</p></div>`).join("");
+$("orodhaAdminBidhaa").innerHTML=bidhaaZote.map(b=>`<div class="bidhaa">${b.image_url?`<img src="${b.image_url}">`:""}<p><b>${esc(b.name)}</b></p><p>${pesa(b.price)}</p><button class="futa" onclick="futaBidhaaAdmin('${b.id}')">🗑️ Futa</button></div>`).join("")}
+async function futaBidhaaAdmin(id){if(!confirm("Ufute?"))return;await sb.from("products").delete().eq("id",id);await pakiaData();onyesha("adminPage")}
+function anzishaWeka(){if(!hakikishaBiashara())return;haririId=null;pichaData="";
+$("jinaBidhaa").value="";$("beiBidhaa").value="";$("maelezoBidhaa").value="";$("preview").style.display="none";onyesha("wekaPage")}
+function haririBidhaa(id){const b=bidhaaZangu().find(x=>x.id===id);if(!b)return;haririId=id;pichaData=b.image_url||"";
+$("jinaBidhaa").value=b.name;$("beiBidhaa").value=b.price;$("maelezoBidhaa").value=b.description||"";
+if(pichaData){$("preview").src=pichaData;$("preview").style.display="block"}onyesha("wekaPage")}
+function somaPicha(e){const file=e.target.files[0];if(!file)return;const img=new Image();
+img.onload=()=>{const c=document.createElement("canvas");const u=Math.min(1,800/img.width);
+c.width=img.width*u;c.height=img.height*u;c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+pichaData=c.toDataURL("image/jpeg",0.7);$("preview").src=pichaData;$("preview").style.display="block"};
+img.src=URL.createObjectURL(file)}
+async function hifadhiBidhaa(){const name=$("jinaBidhaa").value.trim(),price=Number($("beiBidhaa").value),description=$("maelezoBidhaa").value.trim();
+if(!name||!price)return alert("Weka jina na bei");let r;
+if(haririId)r=await sb.from("products").update({name,price,description,image_url:pichaData}).eq("id",haririId);
+else r=await sb.from("products").insert({business_id:biasharaYangu.id,name,price,description,image_url:pichaData});
+if(r.error)return alert(r.error.message);alert("Bidhaa ✅");await pakiaData();onyesha("bidhaaPage")}
+async function hifadhiProfile(){const row={owner_id:mtumiaji.id,name:$("jinaBiashara").value.trim(),whatsapp:$("simu").value.trim(),location:$("mahali").value.trim(),description:$("kuhusu").value.trim()};
+if(!row.name)return alert("Weka jina la biashara");
+const r=await sb.from("businesses").upsert(row,{onConflict:"owner_id"});if(r.error)return alert(r.error.message);
+alert("Profile ✅");await pakiaData();ficha()}
+function jazaProfile(){if(!biasharaYangu)return;$("jinaBiashara").value=biasharaYangu.name||"";
+$("simu").value=biasharaYangu.whatsapp||"";$("mahali").value=biasharaYangu.location||"";$("kuhusu").value=biasharaYangu.description||""}
+async function agiza(id){const b=bidhaaZote.find(x=>x.id===id);if(!b)return;
+const jina=prompt("Jina lako:")||"",simuMteja=prompt("Namba yako:")||"";
+const r=await sb.from("orders").insert({business_id:b.business_id,product_id:b.id,product_name:b.name,amount:b.price,customer_name:jina,customer_phone:simuMteja,status:"mpya"});
+if(r.error)return alert(r.error.message);alert("✅ Oda imetumwa live");
+const simu=b.businesses&&b.businesses.whatsapp;
+if(simu)window.open("https://wa.me/"+simu+"?text="+encodeURIComponent("Habari, naagiza "+b.name+" ya "+pesa(b.price)),"_blank");
+await pakiaData()}
+async function futaBidhaa(id){if(!confirm("Ufute?"))return;await sb.from("products").delete().eq("id",id);await pakiaData()}
+function kadi(b,zangu){return `<div class="bidhaa">${b.image_url?`<img src="${b.image_url}">`:""}
+<p><b>${esc(b.name)}</b></p><p>${pesa(b.price)}</p><p>${esc(b.description)}</p>
+${zangu?`<button class="hariri" onclick="haririBidhaa('${b.id}')">✏️ Hariri</button><button class="futa" onclick="futaBidhaa('${b.id}')">Futa</button>`
+:`<p>🏪 ${esc(b.businesses?b.businesses.name:"")}</p><button onclick="agiza('${b.id}')">🛒 Tuma Oda Live</button>`}</div>`}
+function sasishaFedha(){const t=$("tareheCalendar").value;
+const mau=mauzoYote.filter(x=>x.sale_date===t),mat=matumizi.filter(x=>x.expense_date===t),mish=mishahara.filter(x=>x.paid_date===t);
+const jm=mau.reduce((s,x)=>s+Number(x.amount),0),jt=mat.reduce((s,x)=>s+Number(x.amount),0),js=mish.reduce((s,x)=>s+Number(x.amount),0);
+$("muhtasariFedha").innerHTML=`<b>Mauzo:</b> ${pesa(jm)}<br><b>Matumizi:</b> ${pesa(jt)}<br><b>Mishahara:</b> ${pesa(js)}<br><b>Faida:</b> ${pesa(jm-jt-js)}`;
+$("orodhaFedha").innerHTML=mau.map(x=>`<div class="bidhaa"><b>🧾 ${esc(x.product_name)}</b><p>${pesa(x.amount)}</p></div>`).join("")+
+mat.map(x=>`<div class="bidhaa"><b>💸 ${esc(x.title)}</b><p>${pesa(x.amount)}</p></div>`).join("")+
+mish.map(x=>`<div class="bidhaa"><b>💵 Mshahara</b><p>${pesa(x.amount)} ${esc(x.month)}</p></div>`).join("")||"<p>Hakuna records.</p>"}
+function sasisha(){const zangu=bidhaaZangu();
+$("idadiBidhaa").textContent=zangu.length;$("idadiMaagizo").textContent=odaZote.filter(o=>o.status==="mpya").length;
+$("mauzo").textContent=pesa(mauzoYote.reduce((s,x)=>s+Number(x.amount),0));
+if(biasharaYangu)$("karibu").textContent="Karibu, "+biasharaYangu.name+" 👋";
+$("cheoChangu").textContent=cheoChangu?"Cheo: "+cheoChangu:"";
+$("orodhaBidhaa").innerHTML=zangu.map(b=>kadi(b,true)).join("")||"<p>Huna bidhaa.</p>";
+$("orodhaDuka").innerHTML=bidhaaZote.map(b=>kadi(b,false)).join("")||"<p>Hakuna bidhaa.</p>";
+$("orodhaWafanyakazi").innerHTML=wafanyakazi.map(w=>`<div class="bidhaa"><b>👤 ${esc(w.name)}</b><p>${esc(w.role)} | ${esc(w.email)}</p><p>${pesa(w.salary)}</p><button class="futa" onclick="futaMfanyakazi('${w.id}')">Futa</button></div>`).join("")||"<p>Hakuna wafanyakazi.</p>";
+$("salaryMfanyakazi").innerHTML=wafanyakazi.map(w=>`<option value="${w.id}">${esc(w.name)}</option>`).join("")||'<option value="">Hakuna</option>';
+$("orodhaRipoti").innerHTML=ripotiZote.map(r=>`<div class="bidhaa"><b>📝 ${esc(r.title)}</b><p>${esc(r.message)}</p><p>${esc(r.from_email)} → ${esc(r.to_role)}</p></div>`).join("")||"<p>Hakuna ripoti.</p>";
+$("orodhaOda").innerHTML=odaZote.map(o=>`<div class="bidhaa"><b>🛒 ${esc(o.product_name)}</b><p>${pesa(o.amount)}</p>
+<p>Mteja: ${esc(o.customer_name)} ${esc(o.customer_phone)}</p><p>Hali: <b>${esc(o.status)}</b></p>
+<p>Sahihi Muuzaji: ${esc(o.seller_signature||"-")}</p><p>Sahihi Mkurugenzi: ${esc(o.director_signature||"-")}</p>
+<button onclick="badiliOda('${o.id}','imepokelewa')">✅ Imepokelewa</button>
+<button class="bluu" onclick="badiliOda('${o.id}','kwa_store_manager')">📤 Kwa Store Manager</button>
+<button class="hariri" onclick="badiliOda('${o.id}','imethibitishwa')">✔️ Thibitisha</button>
+<button class="nyuma" onclick="pakuaRisiti('${o.id}')">🧾 Risiti Picha</button></div>`).join("")||"<p>Hakuna oda.</p>";
+sasishaFedha();sasishaAdmin()}
+sb.auth.getSession().then(r=>{if(r.data.session){mtumiaji=r.data.session.user;funguaDashboard()}});
+</script></body></html>
